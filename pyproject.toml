@@ -8,11 +8,17 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "numpy>=2.6.0",
+    "plotly>=7.3.0",
+    "pydantic>=2.14.4",
     "torch>=2.16.0",
 ]
 
 [project.scripts]
 check-gpu = "rf_emitter.check_gpu:main"
+capture = "rf_emitter.capture:main"
+spectrogram = "rf_emitter.spectrogram:main"
+process = "rf_emitter.process:main"
 
 [build-system]
 requires = ["hatchling"]
