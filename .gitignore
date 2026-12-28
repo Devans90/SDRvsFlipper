@@ -1,0 +1,15 @@
+# Captures (never commit: includes car fob)
+data/
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Secrets
+.env
