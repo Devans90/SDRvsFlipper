@@ -1,0 +1,38 @@
+[project]
+name = "rf-emitter"
+version = "0.1.0"
+description = "Identify which of my 433 MHz remotes transmitted, from raw IQ."
+readme = "README.md"
+authors = [
+    { name = "Dan", email = "devans8819@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.16.0",
+]
+
+[project.scripts]
+check-gpu = "rf_emitter.check_gpu:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# PyPI's Windows torch wheel is CPU-only, so torch comes from PyTorch's own
+# index. cu132 matches the driver (CUDA 13.3). `explicit` keeps every other
+# package on PyPI.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
