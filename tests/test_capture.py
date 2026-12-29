@@ -10,6 +10,7 @@ from rf_emitter.capture import (
     center_freq_hz,
     load_metadata,
     n_samples_for,
+    parse_args,
     rtl_sdr_command,
     save_metadata,
 )
@@ -73,3 +74,19 @@ def test_metadata_round_trip(tmp_path) -> None:
 def test_metadata_rejects_bad_values(overrides) -> None:
     with pytest.raises(ValidationError):
         make_meta(**overrides)
+
+
+def test_button_is_optional_and_round_trips(tmp_path) -> None:
+    assert make_meta().button is None  # older captures have no button field
+    meta = make_meta(button="unlock")
+    path = tmp_path / "m.json"
+    save_metadata(meta, path)
+    assert load_metadata(path).button == "unlock"
+    with pytest.raises(ValidationError):
+        make_meta(button="../lock")
+
+
+def test_button_argument() -> None:
+    base = ["--device", "yaris_fob", "--session", "s02", "--distance", "1", "--gain", "10.7"]
+    assert parse_args(base).button is None
+    assert parse_args([*base, "--button", "lock"]).button == "lock"

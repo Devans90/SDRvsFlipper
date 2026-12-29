@@ -4,6 +4,7 @@ Receive only: rtl_sdr cannot transmit.
 
 Run with e.g.
     uv run capture --device garage_a --session s01 --distance 1.0 --gain 20 --seconds 5
+    uv run capture --device yaris_fob --button unlock --session s02 --distance 1.0 --gain 10.7 --seconds 15
 """
 
 import argparse
@@ -33,8 +34,11 @@ SafeName = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]+$")]  # safe in file pa
 class CaptureMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    device: SafeName  # the remote that transmitted: the class label
+    device: SafeName  # the hardware that transmitted: the label for fingerprinting
     session: SafeName  # recording session: the unit for train/test splits
+    # Which button was pressed (e.g. lock, unlock): the label for button classification.
+    # None when unknown or not applicable, e.g. a Flipper replay.
+    button: SafeName | None = None
     distance_m: float = Field(ge=0)
     gain_db: float = Field(gt=0)  # 0 means AGC in rtl_sdr; we always fix gain
     sample_rate_hz: float = Field(gt=0)
@@ -88,6 +92,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Record IQ at 433.92 MHz with rtl_sdr.")
     p.add_argument("--device", required=True, help="remote label, e.g. garage_a")
     p.add_argument("--session", required=True, help="recording session id, e.g. s01")
+    p.add_argument("--button", help="button pressed, e.g. lock or unlock (one per capture)")
     p.add_argument("--distance", type=float, required=True, help="metres from antenna")
     p.add_argument("--gain", type=float, required=True, help="tuner gain in dB (fixed, no AGC)")
     p.add_argument("--seconds", type=float, default=5.0)
@@ -119,6 +124,7 @@ def main(argv: list[str] | None = None) -> None:
     meta = CaptureMetadata(
         device=args.device,
         session=args.session,
+        button=args.button,
         distance_m=args.distance,
         gain_db=args.gain,
         sample_rate_hz=args.sample_rate,

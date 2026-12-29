@@ -13,3 +13,6 @@ mlartifacts/
 
 # Secrets
 .env
+
+# MLflow local store (SQLite default since MLflow 3)
+mlflow.db

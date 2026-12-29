@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "mlflow>=3.19.0",
     "numpy>=2.6.0",
     "plotly>=7.3.0",
     "pydantic>=2.14.4",
@@ -19,6 +20,8 @@ check-gpu = "rf_emitter.check_gpu:main"
 capture = "rf_emitter.capture:main"
 spectrogram = "rf_emitter.spectrogram:main"
 process = "rf_emitter.process:main"
+features = "rf_emitter.features:main"
+train = "rf_emitter.train:main"
 
 [build-system]
 requires = ["hatchling"]
